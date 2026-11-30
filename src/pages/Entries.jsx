@@ -86,7 +86,7 @@ export default function Entries(){
     const canFilter=['Admin','Partner','Manager','Supervisor'].includes(role);
     return <section>
         <div className="pagehead"><div><h1>KPI Entries</h1><p>Review employee submissions at your assigned approval stage.</p></div><div className="actions"><label>Month<input type="month" value={month.slice(0,7)} onChange={e=>e.target.value&&setMonth(`${e.target.value}-01`)}/></label>{canFilter&&<label>Employee<select value={employee} onChange={e=>setEmployee(e.target.value)}><option value="">{role==='Supervisor'?'All supervised employees':'All employees'}</option>{employees.map(person=><option key={person.id} value={person.id}>{person.name} (ID {person.id})</option>)}</select></label>}<button onClick={load}>Load</button></div></div>
-        {role==='Admin'&&<ImportEntries month={month} employeeId={employee} onImported={load}/>}
+        {role==='Admin'&&<ImportEntries month={month} employeeId={employee} adminMode onImported={load}/>}
         {error&&<div className="error">{error}</div>}
         {role==='Supervisor'&&<div className="notice">You can review submissions from employees assigned to you. After your approval, each entry moves to the Partner final review queue.</div>}
         {role==='Partner'&&<div className="notice">You can see all employee KPI entries. Only entries approved by a Supervisor are available for your final review.</div>}
@@ -144,7 +144,7 @@ function ReviewRow({row,role,review,saveReviewerEdits,saveAdminActual,download,d
         <td><Status value={row.status}/></td>
         <td>{editableForReview&&role==='Supervisor'?<textarea className="review-comment-input" rows="2" value={supervisorComments} onChange={e=>setSupervisorComments(e.target.value)} placeholder="Required when rejecting"/>:row.supervisor_comments||'—'}</td>
         <td>{editableForReview&&role==='Partner'?<textarea className="review-comment-input" rows="2" value={partnerComments} onChange={e=>setPartnerComments(e.target.value)} placeholder="Required when rejecting"/>:row.partner_comments||'—'}</td>
-        <td>{editableForReview?<div className="review-actions review-actions-stacked"><button className="secondary" disabled={busy} onClick={saveEdits}>Save edits</button><button disabled={busy||actual===''} onClick={()=>decide('Approved')}>{busy?'Saving…':role==='Supervisor'?'Approve and send to Partner':'Final approve'}</button><button className="secondary" disabled={busy||!reviewComments.trim()} onClick={()=>decide('Rejected')}>Reject</button></div>:row.status==='Submitted'?'Waiting for Supervisor':row.status==='Supervisor Approved'?'Waiting for Partner':'—'}</td>
+        <td>{editableForReview?<div className="review-actions review-actions-stacked"><button className="secondary" disabled={busy} onClick={saveEdits}>Save edits</button><button disabled={busy||actual===''} onClick={()=>decide('Approved')}>{busy?'Saving…':role==='Supervisor'?'Approve and send to Partner':'Final approve'}</button><button className="secondary" disabled={busy||!reviewComments.trim()} onClick={()=>decide('Rejected')}>Reject</button></div>:row.workflow_bypassed?'Approval bypassed':row.status==='Submitted'?'Waiting for Supervisor':row.status==='Supervisor Approved'?'Waiting for Partner':'—'}</td>
         {role==='Admin'&&<td><button className="icon-delete" type="button" aria-label={`Delete KPI entry ${row.id}`} title="Delete KPI entry" onClick={()=>deleteEntry(row)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg></button></td>}
     </tr>
 }
