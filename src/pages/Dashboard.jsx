@@ -68,7 +68,16 @@ export default function Dashboard(){
                 </div>
             </div>
             <div className="panel">
-                <div className="pagehead chart-heading"><h2>Employee monthly scores</h2><label>Team<select value={teamFilter} onChange={e=>setTeamFilter(e.target.value)}><option>All</option><option>HLB Jim Roberts</option><option>Jim Roberts Consulting</option></select></label></div>
+                <div className="pagehead chart-heading">
+                    <h2>Employee monthly scores</h2>
+                    <label>Company
+                        <select value={teamFilter} onChange={e=>setTeamFilter(e.target.value)}>
+                            <option>All</option>
+                            <option>HLB Jim Roberts</option>
+                            <option>Jim Roberts Consulting</option>
+                        </select>
+                    </label>
+                </div>
                 {scoreEmployees.length===0?<p>No employee scores for this team in the selected month.</p>:
                 <ResponsiveContainer width="100%" height={300}>
                     <BarChart data={scoreEmployees}><CartesianGrid strokeDasharray="3 3"/>
