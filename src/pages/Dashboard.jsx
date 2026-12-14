@@ -10,10 +10,10 @@ const canonicalTeam=team=>{
     return String(team||'Unassigned').trim()||'Unassigned';
 };
 export default function Dashboard(){
-    const[month,setMonth]=useState(new Date().toISOString().slice(0,7)+'-01'),[data,setData]=useState(null),[employees,setEmployees]=useState([]),[employeeId,setEmployeeId]=useState(''),[fromMonth,setFromMonth]=useState(()=>`${new Date().getFullYear()}-01`),[toMonth,setToMonth]=useState(()=>`${new Date().getFullYear()}-12`),[trend,setTrend]=useState(null),[trendError,setTrendError]=useState(''),[error,setError]=useState(''),[teamFilter,setTeamFilter]=useState('All'),[rankingTeamFilter,setRankingTeamFilter]=useState('All'),[trendTeamFilter,setTrendTeamFilter]=useState('All');
+    const[month,setMonth]=useState(new Date().toISOString().slice(0,7)+'-01'),[data,setData]=useState(null),[employees,setEmployees]=useState([]),[employeeId,setEmployeeId]=useState(''),[fromMonth,setFromMonth]=useState(()=>`${new Date().getFullYear()}-01`),[toMonth,setToMonth]=useState(()=>`${new Date().getFullYear()}-12`),[trend,setTrend]=useState(null),[trendError,setTrendError]=useState(''),[error,setError]=useState(''),[teamFilter,setTeamFilter]=useState('All');
     const scoreEmployees=data?.employees.filter(employee=>teamFilter==='All'||canonicalTeam(employee.team)===teamFilter)||[];
-    const rankingEmployees=data?.employees.filter(employee=>rankingTeamFilter==='All'||canonicalTeam(employee.team)===rankingTeamFilter)||[];
-    const trendEmployees=employees.filter(employee=>trendTeamFilter==='All'||canonicalTeam(employee.team)===trendTeamFilter);
+    const rankingEmployees=scoreEmployees;
+    const trendEmployees=employees.filter(employee=>teamFilter==='All'||canonicalTeam(employee.team)===teamFilter);
     useEffect(()=>
     {
         api('/api/employees').then(result=>
@@ -25,7 +25,7 @@ export default function Dashboard(){
     useEffect(()=>{
         if(trendEmployees.some(employee=>String(employee.id)===employeeId))return;
         setEmployeeId(trendEmployees.length?String(trendEmployees[0].id):'');
-    },[trendTeamFilter,employees,employeeId]);
+    },[teamFilter,employees,employeeId]);
     useEffect(()=>
     {
         if(!employeeId){setTrend(null);return;}
@@ -95,16 +95,7 @@ export default function Dashboard(){
                 </ResponsiveContainer>}
             </div>
             <div className="panel">
-                <div className="pagehead chart-heading">
-                    <h2>Employee monthly performance</h2>
-                    <label>Company
-                        <select value={trendTeamFilter} onChange={e=>setTrendTeamFilter(e.target.value)}>
-                            <option>All</option>
-                            <option>HLB Jim Roberts</option>
-                            <option>Jim Roberts Consulting</option>
-                        </select>
-                    </label>
-                </div>
+                <h2>Employee monthly performance</h2>
                 <div className="actions employee-trend-filters">
                     <label>Employee
                         <select value={employeeId} onChange={e=>setEmployeeId(e.target.value)}>
@@ -126,16 +117,7 @@ export default function Dashboard(){
                 </ResponsiveContainer>}
             </div>
             <div className="panel">
-                <div className="pagehead chart-heading">
-                    <h2>Employee ranking</h2>
-                    <label>Company
-                        <select value={rankingTeamFilter} onChange={e=>setRankingTeamFilter(e.target.value)}>
-                            <option>All</option>
-                            <option>HLB Jim Roberts</option>
-                            <option>Jim Roberts Consulting</option>
-                        </select>
-                    </label>
-                </div>
+                <h2>Employee ranking</h2>
                 <table>
                     <thead>
                         <tr>
