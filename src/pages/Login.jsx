@@ -23,7 +23,11 @@ export default function Login()
                     headers:{Authorization:`Bearer ${x.access_token}`} 
                 }
             )).json();
-            nav(me.role==='Employee'?'/profile':me.role==='Supervisor'?'/my-kpis':'/dashboard')
+            nav(
+                me.role==='Employee'?'/profile':
+                me.role==='Manager'?'/profile':
+                me.role==='Supervisor'?'/my-kpis':'/dashboard'
+            )
         }catch(e){
             setError(e.message)
         }
